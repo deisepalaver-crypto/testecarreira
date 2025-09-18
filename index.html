@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Fase da Carreira</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 1.5em;
+        }
+        .instructions {
+            background-color: #eaf2f8;
+            border-left: 5px solid #3498db;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .question-group {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #fcfcfc;
+        }
+        .question-group p {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #555;
+            font-size: 1.1em;
+        }
+        .options {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap; /* Permite quebrar linha em telas menores */
+            margin-top: 10px;
+        }
+        .option label {
+            margin-right: 15px;
+            cursor: pointer;
+            font-size: 0.95em;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        .option input[type="radio"] {
+            margin-right: 5px;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+        .option label:hover {
+            background-color: #e0f2f7;
+        }
+        .submit-button {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 40px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        .submit-button:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+        .submit-button:active {
+            transform: translateY(0);
+        }
+        #results {
+            margin-top: 40px;
+            padding: 25px;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            display: none; /* Escondido por padrão */
+        }
+        #results h2 {
+            color: #1a4d2e;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: none;
+        }
+        #results p {
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+        #results strong {
+            color: #1b5e20;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .error-message {
+            color: #dc3545;
+            font-weight: bold;
+            margin-top: 15px;
+            text-align: center;
+        }
+        .strategy-section {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e0f7fa;
+            border-radius: 8px;
+            border: 1px solid #80deea;
+        }
+        .strategy-section h3 {
+            color: #007bb6;
+            margin-bottom: 10px;
+        }
+        .strategy-section ul {
+            list-style-type: disc;
+            margin-left: 20px;
+            padding-left: 0;
+        }
+        .strategy-section li {
+            margin-bottom: 8px;
+        }
+
+        /* Responsividade básica */
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            h2 {
+                font-size: 1.3em;
+            }
+            .options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .option label {
+                margin-bottom: 8px;
+                margin-right: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Em que fase da carreira você está?</h1>
+
+        <div class="instructions">
+            <p>Responda às afirmações abaixo com base no que você sente e pensa atualmente.</p>
+            <p>Use a seguinte escala:</p>
+            <p><strong>1</strong> - Discordo totalmente</p>
+            <p><strong>2</strong> - Discordo</p>
+            <p><strong>3</strong> - Neutro</p>
+            <p><strong>4</strong> - Concordo</p>
+            <p><strong>5</strong> - Concordo totalmente</p>
+        </div>
+
+        <form id="careerTestForm">
+            </form>
+
+        <button type="button" class="submit-button" onclick="calculateResults()">Ver Meus Resultados</button>
+        <p id="errorMessage" class="error-message"></p>
+
+        <div id="results" style="display: none;">
+            <h2>Seus Resultados do Teste de Carreira</h2>
+            <div id="scoreSummary"></div>
+            <p id="mainPhaseText"></p>
+            
+            <div id="strategyDisplay" class="strategy-section">
+                <h3>Estratégias Recomendadas para você</h3>
+                <p id="strategyObjective"></p>
+                <ul id="strategyList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const phasesAndQuestions = {
+            "Exploração": [
+                "Sinto que ainda estou descobrindo qual caminho profissional é o ideal para mim.",
+                "Tenho interesse em experimentar diferentes áreas antes de me comprometer com uma direção.",
+                "Ainda estou construindo uma identidade profissional clara."
+            ],
+            "Estabelecimento": [
+                "Estou buscando crescer e me firmar na minha área de atuação.",
+                "Tenho ambições claras de carreira e estou trabalhando para alcançá-las.",
+                "Estou focado(a) em construir uma reputação profissional sólida."
+            ],
+            "Consolidação": [
+                "Já conquistei reconhecimento e estou aprimorando minha performance.",
+                "Estou em uma fase de estabilidade e busca por aperfeiçoamento contínuo.",
+                "Já me vejo como uma referência ou especialista no que faço."
+            ],
+            "Manutenção": [
+                "Já alcancei grande parte das metas profissionais que estabeleci.",
+                "Estou mais focado(a) em manter minha posição do que em subir mais.",
+                "Tenho interesse em transmitir meu conhecimento a outras pessoas."
+            ],
+            "Desengajamento/Transição": [
+                "Estou refletindo sobre uma possível mudança de rumo na carreira.",
+                "O trabalho já não é mais o centro da minha vida como antes.",
+                "Tenho interesse em novas formas de realização fora do trabalho atual."
+            ]
+        };
+
+        const strategiesByPhase = {
+            "Exploração": {
+                "Objetivo": "Identificar interesses, talentos e possibilidades.",
+                "Estratégias": [
+                    "Autoconhecimento estruturado: Faça testes vocacionais, análise de perfil comportamental (como DISC ou MBTI) e reflexões sobre valores pessoais.",
+                    "Experimentação prática: Participe de cursos livres, estágios, voluntariado ou projetos temporários em áreas distintas.",
+                    "Mentoria e rede de contatos: Converse com profissionais de diferentes áreas para entender trajetórias e realidades do mercado."
+                ]
+            },
+            "Estabelecimento": {
+                "Objetivo": "Construir base sólida, crescer e ser reconhecido.",
+                "Estratégias": [
+                    "Desenvolvimento técnico e comportamental: Invista em formação contínua (pós-graduação, certificações, soft skills).",
+                    "Criação de autoridade: Busque se destacar por resultados e assumir projetos de visibilidade na empresa ou no setor.",
+                    "Gestão de carreira ativa: Estabeleça metas claras de curto e médio prazo e planeje movimentos estratégicos (promoção, mudança de área, novos desafios)."
+                ]
+            },
+            "Consolidação": {
+                "Objetivo": "Aperfeiçoar o desempenho e manter o reconhecimento.",
+                "Estratégias": [
+                    "Aprimoramento contínuo: Mantenha-se atualizado e explore nichos dentro da sua área para inovação e diferenciação.",
+                    "Networking estratégico: Fortaleça sua presença em eventos, fóruns e comunidades profissionais relevantes.",
+                    "Desenvolver outros: Torne-se mentor de talentos mais jovens ou conduza treinamentos para compartilhar sua experiência."
+                ]
+            },
+            "Manutenção": {
+                "Objetivo": "Sustentar conquistas e equilibrar vida pessoal/profissional.",
+                "Estratégias": [
+                    "Atualização seletiva: Foque em competências que mantêm sua relevância, sem sobrecarga.",
+                    "Delegar e liderar: Construa times fortes, transfira responsabilidades e atue mais como guia.",
+                    "Buscar propósito e legado: Identifique formas de deixar contribuição significativa (como escrever, palestrar, criar algo próprio)."
+                ]
+            },
+            "Desengajamento/Transição": {
+                "Objetivo": "Redefinir propósito ou planejar uma nova direção.",
+                "Estratégias": [
+                    "Reavaliação da trajetória: Reflita sobre o que ainda faz sentido e o que você quer deixar para trás (terapia, coaching e journaling podem ajudar).",
+                    "Planejamento de transição: Estude novos caminhos possíveis (empreendedorismo, outra carreira, aposentadoria ativa).",
+                    "Exploração equilibrada: Experimente novas atividades/projetos aos poucos antes de uma mudança definitiva (ex: consultoria, ensino, hobby remunerado)."
+                ]
+            }
+        };
+
+        const form = document.getElementById('careerTestForm');
+        const resultsDiv = document.getElementById('results');
+        const scoreSummaryDiv = document.getElementById('scoreSummary');
+        const mainPhaseText = document.getElementById('mainPhaseText');
+        const errorMessage = document.getElementById('errorMessage');
+        const strategyObjective = document.getElementById('strategyObjective');
+        const strategyList = document.getElementById('strategyList');
+
+        // Função para gerar as perguntas dinamicamente
+        function generateQuestions() {
+            let questionNumber = 1;
+            for (const phase in phasesAndQuestions) {
+                const h2 = document.createElement('h2');
+                h2.textContent = `Fase: ${phase}`;
+                form.appendChild(h2);
+
+                phasesAndQuestions[phase].forEach((questionText, index) => {
+                    const questionGroup = document.createElement('div');
+                    questionGroup.classList.add('question-group');
+                    questionGroup.innerHTML = `<p>${questionNumber}. ${questionText}</p>`;
+                    
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.classList.add('options');
+
+                    for (let i = 1; i <= 5; i++) {
+                        const optionDiv = document.createElement('div');
+                        optionDiv.classList.add('option');
+                        optionDiv.innerHTML = `
+                            <input type="radio" id="q${questionNumber}-${i}" name="q${questionNumber}" value="${i}">
+                            <label for="q${questionNumber}-${i}">${i}</label>
+                        `;
+                        optionsDiv.appendChild(optionDiv);
+                    }
+                    questionGroup.appendChild(optionsDiv);
+                    form.appendChild(questionGroup);
+                    questionNumber++;
+                });
+            }
+        }
+
+        // Função para calcular os resultados
+        function calculateResults() {
+            let pontuacaoPorFase = {
+                "Exploração": 0,
+                "Estabelecimento": 0,
+                "Consolidação": 0,
+                "Manutenção": 0,
+                "Desengajamento/Transição": 0
+            };
+            let allAnswered = true;
+            let questionCount = 1;
+
+            // Limpa mensagens de erro anteriores
+            errorMessage.textContent = '';
+            resultsDiv.style.display = 'none';
+
+            for (const phase in phasesAndQuestions) {
+                phasesAndQuestions[phase].forEach(() => {
+                    const selectedOption = document.querySelector(`input[name="q${questionCount}"]:checked`);
+                    if (selectedOption) {
+                        pontuacaoPorFase[phase] += parseInt(selectedOption.value);
+                    } else {
+                        allAnswered = false;
+                    }
+                    questionCount++;
+                });
+            }
+
+            if (!allAnswered) {
+                errorMessage.textContent = "Por favor, responda a todas as afirmações para ver seus resultados.";
+                return;
+            }
+
+            // Exibe os resultados
+            resultsDiv.style.display = 'block';
+            scoreSummaryDiv.innerHTML = '<h3>Pontuação Detalhada por Fase:</h3>';
+            let mainPhase = '';
+            let highestScore = -1;
+
+            for (const phase in pontuacaoPorFase) {
+                const p = document.createElement('p');
+                p.textContent = `- ${phase}: ${pontuacaoPorFase[phase]} pontos`;
+                scoreSummaryDiv.appendChild(p);
+
+                if (pontuacaoPorFase[phase] > highestScore) {
+                    highestScore = pontuacaoPorFase[phase];
+                    mainPhase = phase;
+                }
+            }
+            
+            mainPhaseText.innerHTML = `Com base em suas respostas, a fase que mais se destaca para você é a de <strong class="highlight">${mainPhase.toUpperCase()}</strong>. Você obteve a maior pontuação (${highestScore}) nessa área.`;
+
+            // Exibe as estratégias
+            const strategies = strategiesByPhase[mainPhase];
+            strategyObjective.textContent = `**Objetivo:** ${strategies.Objetivo}`;
+            strategyList.innerHTML = ''; // Limpa estratégias anteriores
+            strategies.Estratégias.forEach(strategy => {
+                const li = document.createElement('li');
+                li.textContent = strategy;
+                strategyList.appendChild(li);
+            });
+
+            // Rola para os resultados
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Gera as perguntas ao carregar a página
+        generateQuestions();
+    </script>
+</body>
+</html>
